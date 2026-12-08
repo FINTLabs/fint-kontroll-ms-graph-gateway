@@ -82,10 +82,6 @@ ms-graph:
     accepted-deviation-percent: 5
     min-not-seen-count: 7
   group:
-    resource-group-id-attribute:
-    prefix: "-pre-"
-    suffix: "-suff-"
-    filter-mode: SUFFIX
     allow-group-update: false
     allow-group-delete: false
     unique-name-prefix:

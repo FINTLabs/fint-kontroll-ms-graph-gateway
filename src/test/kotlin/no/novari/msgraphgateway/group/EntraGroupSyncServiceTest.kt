@@ -12,6 +12,12 @@ import no.novari.msgraphgateway.services.ChecksumService
 import no.novari.msgraphgateway.services.group.EntraGroupSyncService
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
+import org.springframework.boot.context.properties.bind.Binder
+import org.springframework.boot.context.properties.source.ConfigurationPropertySources
+import org.springframework.boot.env.YamlPropertySourceLoader
+import org.springframework.core.env.StandardEnvironment
+import org.springframework.core.env.SystemEnvironmentPropertySource
+import org.springframework.core.io.ClassPathResource
 import java.time.Instant
 import java.util.UUID
 
@@ -42,6 +48,26 @@ class EntraGroupSyncServiceTest {
             this.displayName = displayName
             this.additionalData.putAll(additionalData)
         }
+
+    private fun bindGroupConfig(environmentVariables: Map<String, Any> = emptyMap()): ConfigGroup {
+        val environment =
+            SystemEnvironmentPropertySource(
+                StandardEnvironment.SYSTEM_ENVIRONMENT_PROPERTY_SOURCE_NAME,
+                environmentVariables,
+            )
+        val application = YamlPropertySourceLoader().load("application", ClassPathResource("application.yaml"))
+        return Binder(ConfigurationPropertySources.from(listOf(environment) + application))
+            .bind("ms-graph.group", ConfigGroup::class.java)
+            .get()
+    }
+
+    @Test
+    fun `application leaves prefix and suffix unset by default`() {
+        val config = bindGroupConfig()
+
+        assertNull(config.prefix)
+        assertNull(config.suffix)
+    }
 
     @Test
     fun `finishFullImport deletes stale groups and publishes deleted events with resourceGroupId`() =
@@ -144,35 +170,40 @@ class EntraGroupSyncServiceTest {
         }
 
     @Test
-    fun `processPage only publishes groups matching prefix and resource group attribute`() =
+    fun `processPage only publishes groups matching configured prefix and resource group attribute`() =
         runTest {
             val validId = UUID.randomUUID()
 
             val validGroup =
                 group(
                     id = validId.toString(),
-                    displayName = "PREFIX_Test",
+                    displayName = "Pre_Test",
                     additionalData = mapOf("extension_resourceGroupId" to "123456"),
                 )
 
-            val wrongSuffix =
+            val wrongPrefix =
                 group(
                     id = UUID.randomUUID().toString(),
-                    displayName = "OTHER_Test",
+                    displayName = "Other_pre",
                     additionalData = mapOf("extension_resourceGroupId" to "123456"),
                 )
 
             val missingAttribute =
                 group(
                     id = UUID.randomUUID().toString(),
-                    displayName = "PREFIX_Other_GROUP_NO_ResID",
+                    displayName = "pre_MissingResourceGroupId",
                     additionalData = emptyMap(),
                 )
 
-            every { configGroup.prefix } returns "PREFIX_"
-            every { configGroup.suffix } returns null
-            every { configGroup.filterMode } returns ConfigGroup.FilterMode.PREFIX
-            every { configGroup.resourceGroupIdAttribute } returns "extension_resourceGroupId"
+            val prefixConfig =
+                bindGroupConfig(
+                    mapOf(
+                        "MSGRAPH_GROUP_PREFIX" to "pre",
+                        "MSGRAPH_GROUP_FILTERMODE" to "PREFIX",
+                        "MSGRAPH_GROUP_RESOURCEGROUPIDATTRIBUTE" to "extension_resourceGroupId",
+                    ),
+                )
+            val prefixService = EntraGroupSyncService(groupRepository, checksumService, producer, prefixConfig)
 
             val checksum = Checksum("checksum".toByteArray())
 
@@ -186,8 +217,8 @@ class EntraGroupSyncServiceTest {
             coEvery { producer.publish(any()) } just Runs
 
             val result =
-                service.processPage(
-                    groups = listOf(validGroup, wrongSuffix, missingAttribute),
+                prefixService.processPage(
+                    groups = listOf(validGroup, wrongPrefix, missingAttribute),
                     notSeenIncremented = mutableSetOf(),
                     republishAll = false,
                 )
