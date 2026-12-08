@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("org.springframework.boot") version "3.5.16"
     id("io.spring.dependency-management") version "1.1.7"
@@ -10,6 +12,7 @@ plugins {
 
 group = "no.novari"
 version = "0.0.1-SNAPSHOT"
+extra["netty.version"] = "4.2.21.Final"
 
 kotlin {
     jvmToolchain(25)
@@ -30,17 +33,16 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-actuator")
     implementation("org.springframework.boot:spring-boot-starter-validation")
     implementation("org.apache.tomcat.embed:tomcat-embed-core:10.1.59")
-    implementation("io.netty:netty-handler:4.2.18.Final")
     implementation("org.springframework:spring-context-support")
     implementation("no.fintlabs:fint-kontroll-auth:1.3.8")
     runtimeOnly("io.micrometer:micrometer-registry-prometheus")
     implementation("org.springframework.boot:spring-boot-starter-oauth2-resource-server")
-    implementation("org.apache.httpcomponents.core5:httpcore5-h2:5.4.4")
-    implementation("org.apache.commons:commons-lang3:3.20.0")
+    implementation("org.apache.httpcomponents.core5:httpcore5-h2:5.5")
+    implementation("org.apache.commons:commons-lang3:3.22.0")
     implementation("org.apache.commons:commons-compress:1.28.0")
     implementation("org.apache.logging.log4j:log4j-api:2.26.1")
-    implementation("tools.jackson.core:jackson-databind:3.2.3")
-    implementation("io.opentelemetry:opentelemetry-api:1.67.0")
+    implementation("tools.jackson.core:jackson-databind:3.2.4")
+    implementation("io.opentelemetry:opentelemetry-api:1.68.0")
 
     // Kotlin
     implementation("org.jetbrains.kotlin:kotlin-reflect")
@@ -55,20 +57,45 @@ dependencies {
     // Kafka
     implementation("org.springframework.kafka:spring-kafka")
     implementation("no.novari:kafka:6.0.0")
-    implementation("at.yawk.lz4:lz4-java:1.11.4")
+    implementation("at.yawk.lz4:lz4-java:1.14.1")
 
     // Microsoft Graph SDK (Java)
-    implementation("com.microsoft.graph:microsoft-graph:6.71.0")
-    implementation("com.azure:azure-identity:1.18.7")
+    implementation("com.microsoft.graph:microsoft-graph:6.74.0")
+    implementation("com.azure:azure-identity:1.19.0")
 
     testImplementation("org.springframework.boot:spring-boot-starter-test")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test")
-    testImplementation("io.mockk:mockk:1.13.10")
+    testImplementation("io.mockk:mockk:1.14.12")
     testImplementation("org.jetbrains.kotlin:kotlin-reflect")
     testImplementation("org.testcontainers:junit-jupiter:1.21.4")
     testImplementation("org.testcontainers:kafka:1.21.4")
     testImplementation("org.testcontainers:postgresql:1.21.4")
     testImplementation("org.wiremock:wiremock:3.13.2")
+}
+
+val bootRun = tasks.named<org.springframework.boot.gradle.tasks.run.BootRun>("bootRun")
+
+tasks.register<org.springframework.boot.gradle.tasks.run.BootRun>("bootRunDev") {
+    group = "application"
+    description = "Runs the application with the dev Spring profile"
+    mainClass.set(bootRun.flatMap { it.mainClass })
+    classpath = sourceSets.main.get().runtimeClasspath
+    args("--spring.profiles.active=dev")
+
+    val localEnvironmentFile = layout.projectDirectory.file("bootRunDev.local.properties").asFile
+    doFirst {
+        if (localEnvironmentFile.isFile) {
+            val localEnvironment = Properties()
+            localEnvironmentFile.reader(Charsets.UTF_8).use { localEnvironment.load(it) }
+            val run = this as JavaExec
+            val defaults =
+                localEnvironment
+                    .stringPropertyNames()
+                    .filterNot { it in run.environment }
+                    .associateWith { localEnvironment.getProperty(it) }
+            run.environment(defaults)
+        }
+    }
 }
 
 tasks.named<Test>("test") {
