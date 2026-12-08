@@ -12,7 +12,7 @@ plugins {
 
 group = "no.novari"
 version = "0.0.1-SNAPSHOT"
-extra["netty.version"] = "4.1.138.Final"
+extra["netty.version"] = "4.2.21.Final"
 
 kotlin {
     jvmToolchain(25)
@@ -61,7 +61,7 @@ dependencies {
 
     // Microsoft Graph SDK (Java)
     implementation("com.microsoft.graph:microsoft-graph:6.74.0")
-    implementation("com.azure:azure-identity:1.18.7")
+    implementation("com.azure:azure-identity:1.19.0")
 
     testImplementation("org.springframework.boot:spring-boot-starter-test")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test")
@@ -88,9 +88,11 @@ tasks.register<org.springframework.boot.gradle.tasks.run.BootRun>("bootRunDev") 
             val localEnvironment = Properties()
             localEnvironmentFile.reader(Charsets.UTF_8).use { localEnvironment.load(it) }
             val run = this as JavaExec
-            val defaults = localEnvironment.stringPropertyNames()
-                .filterNot { it in run.environment }
-                .associateWith { localEnvironment.getProperty(it) }
+            val defaults =
+                localEnvironment
+                    .stringPropertyNames()
+                    .filterNot { it in run.environment }
+                    .associateWith { localEnvironment.getProperty(it) }
             run.environment(defaults)
         }
     }
