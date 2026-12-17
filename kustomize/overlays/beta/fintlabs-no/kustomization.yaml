@@ -40,7 +40,7 @@ patches:
            memory: "2Gi"
           requests:
            cpu: "500m"
-           memory: "500m"
+           memory: "1Gi"
     target:
       kind: Application
       name: fint-kontroll-ms-graph-gateway
