@@ -32,7 +32,7 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("org.springframework.boot:spring-boot-starter-actuator")
     implementation("org.springframework.boot:spring-boot-starter-validation")
-    implementation("org.apache.tomcat.embed:tomcat-embed-core:10.1.59")
+    implementation("org.apache.tomcat.embed:tomcat-embed-core:11.0.30")
     implementation("org.springframework:spring-context-support")
     implementation("no.fintlabs:fint-kontroll-auth:1.3.8")
     runtimeOnly("io.micrometer:micrometer-registry-prometheus")
