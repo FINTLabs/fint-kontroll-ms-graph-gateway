@@ -5,9 +5,9 @@ plugins {
     id("io.spring.dependency-management") version "1.1.7"
     id("org.jlleitschuh.gradle.ktlint") version "14.2.0"
 
-    kotlin("jvm") version "2.4.21"
-    kotlin("plugin.spring") version "2.4.21"
-    kotlin("plugin.jpa") version "2.4.21"
+    kotlin("jvm") version "2.5.0"
+    kotlin("plugin.spring") version "2.5.0"
+    kotlin("plugin.jpa") version "2.5.0"
 }
 
 group = "no.novari"
@@ -37,12 +37,12 @@ dependencies {
     implementation("no.fintlabs:fint-kontroll-auth:1.3.8")
     runtimeOnly("io.micrometer:micrometer-registry-prometheus")
     implementation("org.springframework.boot:spring-boot-starter-oauth2-resource-server")
-    implementation("org.apache.httpcomponents.core5:httpcore5-h2:5.5")
+    implementation("org.apache.httpcomponents.core5:httpcore5-h2:5.5.1")
     implementation("org.apache.commons:commons-lang3:3.22.0")
     implementation("org.apache.commons:commons-compress:1.28.0")
     implementation("org.apache.logging.log4j:log4j-api:2.26.1")
-    implementation("tools.jackson.core:jackson-databind:3.2.4")
-    implementation("io.opentelemetry:opentelemetry-api:1.68.0")
+    implementation("tools.jackson.core:jackson-databind:3.3.1")
+    implementation("io.opentelemetry:opentelemetry-api:1.69.1")
 
     // Kotlin
     implementation("org.jetbrains.kotlin:kotlin-reflect")
@@ -57,20 +57,20 @@ dependencies {
     // Kafka
     implementation("org.springframework.kafka:spring-kafka")
     implementation("no.novari:kafka:6.0.0")
-    implementation("at.yawk.lz4:lz4-java:1.14.1")
+    implementation("at.yawk.lz4:lz4-java:1.16.0")
 
     // Microsoft Graph SDK (Java)
-    implementation("com.microsoft.graph:microsoft-graph:6.74.0")
-    implementation("com.azure:azure-identity:1.19.0")
+    implementation("com.microsoft.graph:microsoft-graph:6.76.0")
+    implementation("com.azure:azure-identity:1.19.1")
 
     testImplementation("org.springframework.boot:spring-boot-starter-test")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test")
-    testImplementation("io.mockk:mockk:1.14.12")
+    testImplementation("io.mockk:mockk:1.14.13")
     testImplementation("org.jetbrains.kotlin:kotlin-reflect")
     testImplementation("org.testcontainers:junit-jupiter:1.21.4")
     testImplementation("org.testcontainers:kafka:1.21.4")
     testImplementation("org.testcontainers:postgresql:1.21.4")
-    testImplementation("org.wiremock:wiremock:3.13.2")
+    testImplementation("org.wiremock:wiremock:3.13.3")
 }
 
 val bootRun = tasks.named<org.springframework.boot.gradle.tasks.run.BootRun>("bootRun")
