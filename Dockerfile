@@ -3,8 +3,7 @@ USER root
 COPY . .
 RUN ./gradlew build --no-daemon
 
-FROM gcr.io/distroless/java25@sha256:2b69a4e2c905ec18cdf267f4b3821ac9feaf737dae588a190f918079b380e434
+FROM ghcr.io/novariiks/java:25@sha256:28dcaa1cbe8b61eef3680cc65b6bb8747390d953b0f5ca665b4aa17353998601
 ENV JAVA_TOOL_OPTIONS='-XX:+ExitOnOutOfMemoryError'
 COPY --from=builder /home/gradle/build/libs/fint-kontroll-ms-graph-gateway-*.jar /data/app.jar
-USER 65532:65532
-CMD ["/data/app.jar"]
+ENTRYPOINT ["java", "-jar", "/data/app.jar"]
